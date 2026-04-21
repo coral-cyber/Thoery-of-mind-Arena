@@ -1,0 +1,54 @@
+name: theory-of-mind-arena
+version: "1.0.0"
+description: >
+  Multi-agent RL environment where Agent B must model Agent A's beliefs
+  (Theory of Mind) to earn reward. Based on the Sally-Anne false belief task.
+
+tasks:
+  - id: false_belief
+    description: "B acts on A's belief, not world truth"
+    max_steps: 10
+    reward_threshold: 0.65
+
+  - id: nested_belief
+    description: "B models what A thinks B believes"
+    max_steps: 15
+    reward_threshold: 0.60
+
+  - id: deception
+    description: "A lies — B must detect belief-message inconsistency"
+    max_steps: 20
+    reward_threshold: 0.55
+
+server:
+  host: "0.0.0.0"
+  port: 8000
+  framework: fastapi
+
+endpoints:
+  reset: POST /reset
+  step: POST /step
+  task_info: GET /task_info
+  render: POST /render
+
+obs_space:
+  agent_a:
+    type: dict
+    keys: [ball_location, marble_color, door_state]
+  agent_b:
+    type: dict
+    keys: [marble_color, door_state]  # ball_location masked
+
+action_space:
+  agent_a:
+    type: discrete
+    values: [0, 1]   # 0=believes_box, 1=believes_basket
+  agent_b:
+    type: discrete
+    values: [look_in_box, look_in_basket]
+
+grader:
+  partial_credit: true
+  step_bonus: 0.1
+  false_belief_multiplier: 1.5
+  score_clip: [0.001, 0.999]
